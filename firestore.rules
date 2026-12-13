@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Har bir o'quvchi hujjati 8 belgili tasodifiy kod bilan saqlanadi.
+    // Kodni bilgan ota-ona o'qiy oladi; faqat egasi (o'quvchi qurilmasi) yoza oladi.
+    match /students/{code} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if request.auth != null
+                    && request.resource.data.ownerUid == request.auth.uid
+                    && code.size() == 8;
+      allow update: if request.auth != null
+                    && resource.data.ownerUid == request.auth.uid
+                    && request.resource.data.ownerUid == request.auth.uid;
+      allow delete: if false;
+    }
+  }
+}
